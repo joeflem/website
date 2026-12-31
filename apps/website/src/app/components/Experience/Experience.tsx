@@ -4,6 +4,7 @@ import { PortableText } from "next-sanity";
 import imageUrlBuilder from "@sanity/image-url";
 import { client } from "@/lib/sanity/client";
 import { ExperienceItemType } from "@/lib/sanity/types";
+import Timeline from "./Timeline";
 import styles from "./Experience.module.css";
 
 interface ExperienceProps {
@@ -28,13 +29,21 @@ const groupByCompany = (items: ExperienceItemType[]) =>
     return groups;
   }, []);
 
+// Only the newest roles pick up the hero wave's colours; the rest stay neutral
+const POINT_COLOURS = [
+  "var(--wave-4)",
+  "color-mix(in oklab, var(--wave-3) 50%, var(--neutral))",
+];
+
+const pointColour = (index: number) => POINT_COLOURS[index] ?? "var(--neutral)";
+
 const Experience = ({ experience }: ExperienceProps) => (
-  <ol className={styles.companies}>
+  <Timeline className={styles.companies}>
     {groupByCompany(experience ?? []).map((roles) => {
       const { _key, company, logo } = roles[0];
       return (
         <li key={_key} className={styles.company}>
-          <h3 className={styles.companyName}>
+          <h3 className={styles.companyName} data-step="">
             {logo && (
               <Image
                 src={imageBuilder.image(logo).width(96).url()}
@@ -47,7 +56,17 @@ const Experience = ({ experience }: ExperienceProps) => (
           </h3>
           <ol className={styles.roles}>
             {roles.map((role) => (
-              <li key={role._key}>
+              <li
+                key={role._key}
+                className={styles.step}
+                data-step=""
+                style={
+                  {
+                    "--from": pointColour(experience.indexOf(role)),
+                    "--to": pointColour(experience.indexOf(role) + 1),
+                  } as React.CSSProperties
+                }
+              >
                 <details className={styles.role} open={!role.to}>
                   <summary>
                     <span className={styles.title}>{role.jobTitle}</span>
@@ -71,7 +90,7 @@ const Experience = ({ experience }: ExperienceProps) => (
         </li>
       );
     })}
-  </ol>
+  </Timeline>
 );
 
 export default Experience;

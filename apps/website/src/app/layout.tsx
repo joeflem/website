@@ -13,7 +13,7 @@ import { GeistSans } from "geist/font/sans";
 
 export const metadata: Metadata = {
   title: "Joe Fleming",
-  description: "Front End Developer",
+  description: "Engineering Manager",
 };
 
 const RootLayout = ({ children }: { children: React.ReactNode }) => {

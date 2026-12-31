@@ -6,12 +6,20 @@ import { useEffect, useState } from "react";
 import styles from "./agent.module.scss";
 import ChatInput from "./ChatInput";
 import Message from "./Message";
+import Thinking from "./Thinking";
 
 const STORAGE_KEY = "ai-agent.messages.v1";
 
+const hasVisibleContent = (message: UIMessage) =>
+  message.parts.some(
+    (part) =>
+      (part.type === "text" && part.text.trim() !== "") ||
+      part.type === "tool-sendEnquiry"
+  );
+
 export default function Agent() {
   const [hasLoadedMessages, setHasLoadedMessages] = useState(false);
-  const { messages, sendMessage, setMessages } = useChat({
+  const { messages, sendMessage, setMessages, status, error } = useChat({
     transport: new DefaultChatTransport({
       api: "/api/agent",
     }),
@@ -50,10 +58,21 @@ export default function Agent() {
     }
   }, [hasLoadedMessages, messages]);
 
+  const isBusy = status === "submitted" || status === "streaming";
+  const lastMessage = messages[messages.length - 1];
+  // The reply can start streaming before it has any text to show
+  const isThinking =
+    isBusy &&
+    !(lastMessage?.role === "assistant" && hasVisibleContent(lastMessage));
+  const visibleMessages =
+    isThinking && lastMessage?.role === "assistant"
+      ? messages.slice(0, -1)
+      : messages;
+
   return (
     <div className={styles.chatContainer}>
       <div className={styles.messages}>
-        {messages.map((message, index) => (
+        {visibleMessages.map((message, index) => (
           <Message key={index} role={message.role}>
             {message.parts.map((part) => {
               switch (part.type) {
@@ -84,9 +103,16 @@ export default function Agent() {
             })}
           </Message>
         ))}
+        {isThinking && <Thinking />}
+        {error && (
+          <p className={styles.error} role="alert">
+            Sorry, I can&apos;t reply right now. Please try again later, or find
+            me on LinkedIn below.
+          </p>
+        )}
       </div>
 
-      <ChatInput sendMessage={sendMessage} />
+      <ChatInput sendMessage={sendMessage} disabled={isBusy} />
     </div>
   );
 }

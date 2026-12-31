@@ -13,3 +13,8 @@
   display: flex;
   flex-direction: column;
 }
+.error {
+  margin: 0;
+  padding: 10px;
+  color: var(--contrast);
+}

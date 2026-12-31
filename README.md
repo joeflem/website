@@ -1,33 +1,61 @@
-# Website 
-Monorepo [Turborepo](https://turborepo.com) containting my website frontend (Next) / backend (Sanity Studio). 
+# joefleming.co.uk
 
-## Stack
-- **Next.js** Frontend 
-- **Sanity** – Headless CMS/content studio
-- **TypeScript** – Type safety
-- **Turborepo** – Monorepo build orchestration
+My personal website: who I am, where I've worked, and an AI agent that answers questions about me.
 
-## Development
+**[joefleming.co.uk](https://joefleming.co.uk)**
 
-### Install dependencies 
-From the root of the monorepo, run:
-```bash
-pnpm install
-```
+## How it works
 
-### Environment variables
-Create a `.env.local` file in /apps/website and add the following variables:
-```env
-# [Resend](https://resend.com) API key for sending emails
-RESEND_API_KEY=your_resend_api_key 
-# Vercel [AI Gateway](https://vercel.com/docs/ai-gateway) API key for AI features
-AI_GATEWAY_API_KEY=your_ai_gateway_api_key 
+- **Content** lives in [Sanity](https://www.sanity.io), so I can update my bio and experience without a deploy.
+- **The site** is a [Next.js](https://nextjs.org) App Router app. It uses [Cache Components](https://nextjs.org/docs/app/getting-started/cache-components) to stream Sanity content into a static shell.
+- **The agent** uses the [AI SDK](https://ai-sdk.dev) through [Vercel AI Gateway](https://vercel.com/docs/ai-gateway). Its system prompt also comes from Sanity, and it can email me a visitor's message using [Resend](https://resend.com).
+- **Styling** is hand-written CSS and Sass modules, with no UI library.
 
-### Running the development server
-To run the development server, execute the following command:
-```bash
-pnpm dev
-```
+## Project structure
 
-## Experimental Features
-This Next.js app includes experimental features ([Partial Prerendering](https://nextjs.org/docs/app/getting-started/partial-prerendering)) that can be enabled in the `next.config.js` file. These features may change in future releases, so use them with caution.
+This is a [Turborepo](https://turborepo.com) monorepo using pnpm workspaces.
+
+| Path | What it is |
+| --- | --- |
+| [`apps/website`](apps/website) | Next.js frontend and the agent's API route |
+| [`apps/studio`](apps/studio) | Sanity Studio and content schemas |
+
+## Running it locally
+
+You'll need Node.js 20.9 or later and [pnpm](https://pnpm.io).
+
+1. Install dependencies from the repo root:
+
+   ```bash
+   pnpm install
+   ```
+
+2. To use the agent, create `apps/website/.env.local`. The rest of the site works without it.
+
+   ```env
+   # Vercel AI Gateway, for agent replies
+   AI_GATEWAY_API_KEY=
+
+   # Resend, for messages sent through the agent
+   RESEND_API_KEY=
+   FROM_EMAIL=
+   TO_EMAIL=
+   ```
+
+3. Start both apps:
+
+   ```bash
+   pnpm turbo dev
+   ```
+
+The website runs at [localhost:3000](http://localhost:3000) and the studio at [localhost:3333](http://localhost:3333). Editing content in the studio requires access to the Sanity project.
+
+## Other commands
+
+Run these from the repo root:
+
+| Command | What it does |
+| --- | --- |
+| `pnpm turbo build` | Build both apps |
+| `pnpm turbo check-types` | Type-check the website |
+| `pnpm --filter joes-website run deploy` | Deploy the Sanity Studio |

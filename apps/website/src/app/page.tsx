@@ -49,7 +49,9 @@ export default async function Page() {
         </Suspense>
       </PageSection>
       <PageSection intro={<AgentIntro />}>
-        <Chat />
+        <Suspense fallback={<Loader />}>
+          <Chat />
+        </Suspense>
       </PageSection>
     </main>
   );

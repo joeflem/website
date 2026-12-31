@@ -4,7 +4,6 @@ import { ExperienceType, HomepageType } from "@/lib/sanity/types";
 import Experience from "./components/Experience/Experience";
 import { Intro } from "./components/Intro/Intro";
 import PageSection from "./components/layout/pageSection";
-import Chat from "./components/AI/Agent";
 import { Suspense } from "react";
 import Loader from "./components/Loader/Loader";
 import { EXPERIENCE_QUERY, POSTS_QUERY } from "@/lib/sanity/queries";
@@ -28,11 +27,6 @@ async function ExperienceIntro(): Promise<React.ReactElement> {
   return <PortableText value={pageData.experienceIntro} />;
 }
 
-async function AgentIntro(): Promise<React.ReactElement> {
-  const pageData = await client.fetch<HomepageType>(POSTS_QUERY);
-  return <PortableText value={pageData.agentIntro} />;
-}
-
 async function ExperienceContent() {
   const experience = await client.fetch<ExperienceType>(EXPERIENCE_QUERY);
   return <Experience experience={experience?.items} />;
@@ -47,11 +41,6 @@ export default async function Page() {
       <PageSection intro={<ExperienceIntro />}>
         <Suspense fallback={<Loader />}>
           <ExperienceContent />
-        </Suspense>
-      </PageSection>
-      <PageSection intro={<AgentIntro />}>
-        <Suspense fallback={<Loader />}>
-          <Chat />
         </Suspense>
       </PageSection>
     </main>

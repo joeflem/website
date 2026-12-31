@@ -6,13 +6,6 @@ export type HomepageType = {
   title: boolean;
   description: PortableTextBlock[];
   experienceIntro: PortableTextBlock[];
-  agentIntro: PortableTextBlock[];
-};
-
-export type AgentContextType = {
-  _key: string;
-  title: boolean;
-  description: string;
 };
 
 export type ExperienceItemType = {

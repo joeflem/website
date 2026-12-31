@@ -12,7 +12,6 @@
    point, so it stays joined up when a role is opened */
 .step {
   --point: calc(12px + 0.5lh);
-  --neutral: color-mix(in srgb, var(--text-color) 55%, var(--body-bg));
   position: relative;
   padding-left: 44px;
 }
@@ -41,10 +40,10 @@
   display: none;
 }
 .step::after {
-  top: calc(var(--point) - 3.5px);
-  left: 12.5px;
-  width: 7px;
-  height: 7px;
+  top: calc(var(--point) - 2.5px);
+  left: 13.5px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: var(--from);
   box-shadow: 0 0 0 4px var(--body-bg);
@@ -52,7 +51,7 @@
 /* The current role gets a soft halo */
 .company:first-child .step:first-child::after {
   box-shadow: 0 0 0 4px var(--body-bg),
-    0 0 14px 3px color-mix(in srgb, var(--from) 40%, transparent);
+    0 0 12px 2px color-mix(in srgb, var(--from) 35%, transparent);
 }
 .companyName {
   display: flex;
@@ -144,7 +143,7 @@
     bottom: calc(-1 * var(--point));
   }
   .step::after {
-    left: 0.5px;
+    left: 1.5px;
   }
   .companyName {
     align-self: start;

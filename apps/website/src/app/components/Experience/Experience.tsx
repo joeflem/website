@@ -29,13 +29,17 @@ const groupByCompany = (items: ExperienceItemType[]) =>
     return groups;
   }, []);
 
-// Only the newest roles pick up the hero wave's colours; the rest stay neutral
-const POINT_COLOURS = [
-  "var(--wave-4)",
-  "color-mix(in oklab, var(--wave-3) 50%, var(--neutral))",
-];
-
-const pointColour = (index: number) => POINT_COLOURS[index] ?? "var(--neutral)";
+// The newest roles pick up the hero wave's colours, then the timeline turns
+// neutral and fades towards the background with age
+const pointColour = (index: number, total: number) => {
+  if (index === 0) return "var(--wave-4)";
+  const age = Math.min(index / Math.max(total - 1, 1), 1);
+  const strength = Math.round(50 - 38 * age);
+  const neutral = `color-mix(in srgb, var(--text-color) ${strength}%, var(--body-bg))`;
+  return index === 1
+    ? `color-mix(in oklab, var(--wave-3) 45%, ${neutral})`
+    : neutral;
+};
 
 const Experience = ({ experience }: ExperienceProps) => (
   <Timeline className={styles.companies}>
@@ -62,8 +66,14 @@ const Experience = ({ experience }: ExperienceProps) => (
                 data-step=""
                 style={
                   {
-                    "--from": pointColour(experience.indexOf(role)),
-                    "--to": pointColour(experience.indexOf(role) + 1),
+                    "--from": pointColour(
+                      experience.indexOf(role),
+                      experience.length
+                    ),
+                    "--to": pointColour(
+                      experience.indexOf(role) + 1,
+                      experience.length
+                    ),
                   } as React.CSSProperties
                 }
               >

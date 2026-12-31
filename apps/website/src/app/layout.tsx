@@ -6,8 +6,8 @@ import LayoutWrapper from "./styling/LayoutWrapper";
 import Header from "@/app/components/Header/Header";
 import BaseContextProvider from "@/context/BaseContext";
 import Footer from "./components/Footer/Footer";
+import "./styling/theme.css";
 import "./styling/globals.css";
-import ThemeInjector from "./styling/ThemeInjector";
 
 import { GeistSans } from "geist/font/sans";
 
@@ -16,14 +16,26 @@ export const metadata: Metadata = {
   description: "Engineering Manager",
 };
 
+// Runs before first paint so dark mode visitors never see a white flash
+const themeScript = `(function () {
+  var theme;
+  try { theme = localStorage.getItem("theme"); } catch (e) {}
+  if (theme !== "light" && theme !== "dark") {
+    theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  document.documentElement.dataset.theme = theme;
+})();`;
+
 const RootLayout = ({ children }: { children: React.ReactNode }) => {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className={GeistSans.className}>
         <BaseContextProvider>
           <Analytics />
           <SpeedInsights />
-          <ThemeInjector />
           <LayoutWrapper>
             <Header />
             {children}

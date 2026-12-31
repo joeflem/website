@@ -14,3 +14,11 @@
 .button:active {
   transform: scale(0.9);
 }
+/* Chosen in CSS so the right icon shows before React loads */
+.sun,
+:root[data-theme="dark"] .moon {
+  display: none;
+}
+:root[data-theme="dark"] .sun {
+  display: inline;
+}

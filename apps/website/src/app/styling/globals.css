@@ -1,10 +1,18 @@
+/* Animated by the hero reveal; typed so the browser can interpolate it */
+@property --reveal {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+
 html {
   font-size: 16px;
 }
 body {
+  margin: 0;
   background: var(--body-bg);
   color: var(--text-color);
-  transition: all 0.2s ease-in-out;
+  transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out;
 }
 
 * {
@@ -20,8 +28,8 @@ h1 {
   color: var(--contrast);
 }
 h2 {
-  font-size: 1.5rem;
-  font-weight: 500;
+  font-size: 1.75rem;
+  font-weight: 600;
   letter-spacing: -0.05rem;
   color: var(--contrast);
 }
@@ -38,20 +46,6 @@ p {
 
 p a {
   color: var(--primary-color) !important;
-}
-
-blockquote {
-  margin: 0;
-  padding: 20px 0;
-  font-size: 1.3rem;
-  line-height: 2rem;
-  font-weight: 500;
-  width: 100%;
-  letter-spacing: -0.05rem;
-  color: var(--contrast);
-  @media screen and (min-width: 500px) {
-    width: 85%;
-  }
 }
 
 .peekLogo {

@@ -1,14 +1,226 @@
-.experience {
-  display: grid;
-  grid-template-columns: 1fr;
-  grid-template-rows: 1fr 1fr 1fr;
-  gap: 0px 0px;
-  grid-template-areas:
-    "."
-    "."
-    ".";
+.companies,
+.roles {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-
-.experience > div:last-child {
-  border: none;
+.companies {
+  padding: 32px var(--gutter) 24px;
+  border-top: var(--border);
+}
+/* The line is drawn in one segment per role, each running to the next role's
+   point, so it stays joined up when a role is opened */
+.step {
+  --point: calc(8px + 0.5lh);
+  position: relative;
+  padding-left: 44px;
+}
+.step:last-child {
+  padding-bottom: 20px;
+}
+.step::before,
+.step::after {
+  content: "";
+  position: absolute;
+}
+.step::before {
+  top: var(--point);
+  bottom: calc(-1 * var(--point));
+  left: 15.5px;
+  width: 1px;
+  background: linear-gradient(var(--from), var(--to));
+  opacity: 0.55;
+  transform-origin: top;
+}
+/* On mobile the line passes behind the next company's logo */
+.step:last-child::before {
+  bottom: calc(-1 * var(--point) - 40px);
+}
+.company:last-child .step:last-child::before {
+  display: none;
+}
+.step::after {
+  top: calc(var(--point) - 2.5px);
+  left: 13.5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--from);
+  box-shadow: 0 0 0 4px var(--body-bg);
+}
+/* The current role gets a soft halo */
+.company:first-child .step:first-child::after {
+  box-shadow: 0 0 0 4px var(--body-bg),
+    0 0 12px 2px color-mix(in srgb, var(--from) 35%, transparent);
+}
+.companyName {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  z-index: 1;
+  height: 32px;
+  margin: 0 0 8px;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--contrast);
+}
+.companyName img {
+  background: var(--body-bg);
+  border-radius: 50%;
+  /* Drawn inside the edge so the reveal mask can't crop it */
+  outline: 1px solid rgba(128, 128, 128, 0.35);
+  outline-offset: -1px;
+}
+.role summary {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  column-gap: 16px;
+  padding: 8px 0;
+  cursor: pointer;
+  list-style: none;
+  border-radius: 4px;
+}
+.role summary::-webkit-details-marker {
+  display: none;
+}
+.role summary:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 4px;
+}
+.title {
+  color: var(--contrast);
+}
+.dates {
+  grid-row: 2;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.chevron {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  opacity: 0.6;
+  transition: transform 0.35s cubic-bezier(0.3, 0, 0.15, 1), opacity 0.2s ease;
+}
+.role summary:hover .chevron {
+  opacity: 1;
+}
+.role[open]:not([data-state="closing"]) .chevron {
+  transform: rotate(180deg);
+}
+.panel {
+  overflow: hidden;
+}
+.description {
+  max-width: 38rem;
+  padding: 2px 0 16px;
+  transition: opacity 0.25s ease;
+}
+.role[data-state="closing"] .description {
+  opacity: 0;
+}
+.description p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+.description p + p {
+  margin-top: 1rem;
+}
+@media (min-width: 800px) {
+  .company {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    /* Lines up with the measure of the text above */
+    max-width: 47rem;
+  }
+  .companies {
+    padding-block: 48px 32px;
+  }
+  .step {
+    padding-left: 32px;
+  }
+  .step:last-child {
+    padding-bottom: 20px;
+  }
+  .step::before {
+    left: 3.5px;
+  }
+  .step:last-child::before {
+    bottom: calc(-1 * var(--point));
+  }
+  .step::after {
+    left: 1.5px;
+  }
+  .companyName {
+    align-self: start;
+    margin: calc(8px + 0.5lh - 16px) 0 0;
+  }
+  .role summary {
+    grid-template-columns: 1fr auto auto;
+  }
+  .dates {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .chevron {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+/* States are set by Timeline.tsx as each step scrolls into view */
+@media not print {
+  .companyName[data-step="waiting"],
+  .step[data-step="waiting"] {
+    opacity: 0;
+  }
+}
+.companyName[data-step="shown"],
+.step[data-step="shown"] details,
+.role[data-state="opening"] .description {
+  mask-image: linear-gradient(
+    135deg,
+    #000 var(--reveal),
+    transparent calc(var(--reveal) + 45%)
+  );
+  animation: sweep 1.4s cubic-bezier(0.35, 0, 0.25, 1) var(--delay, 0s) backwards;
+}
+/* Opening a role reveals its text the same way as the headline */
+.role[data-state="opening"] .description {
+  animation-duration: 1.6s;
+  animation-delay: 0.05s;
+}
+.step[data-step="shown"]::before {
+  animation: draw 0.9s cubic-bezier(0.4, 0, 0.3, 1) calc(var(--delay) + 0.2s)
+    backwards;
+}
+.step[data-step="shown"]::after {
+  animation: arrive 0.6s ease-out var(--delay) backwards;
+}
+@keyframes sweep {
+  from {
+    --reveal: -45%;
+  }
+  to {
+    --reveal: 100%;
+  }
+}
+@keyframes draw {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
 }

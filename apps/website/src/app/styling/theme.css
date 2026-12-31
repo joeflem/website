@@ -1,0 +1,27 @@
+/* data-theme is set on <html> before first paint by the script in layout.tsx */
+:root {
+  color-scheme: light;
+  --body-bg: #fff;
+  --contrast: #0d1024;
+  --text-color: #60657d;
+  --primary-color: #4a50f0;
+  --border: 1px solid rgba(20, 30, 90, 0.1);
+  --message-background: rgba(0, 0, 0, 0.035);
+  --wave-1: #0c9b74;
+  --wave-2: #3a6df0;
+  --wave-3: #8a35f0;
+  --wave-4: #d8359f;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --body-bg: #070810;
+  --contrast: #f3f4fa;
+  --text-color: #8f94ad;
+  --primary-color: #8b8fff;
+  --border: 1px solid rgba(143, 148, 200, 0.16);
+  --message-background: rgba(143, 148, 200, 0.14);
+  --wave-1: #4ce0a0;
+  --wave-2: #6aa8ff;
+  --wave-3: #a878ff;
+  --wave-4: #ff8fd0;
+}

@@ -1,17 +1,12 @@
 .footer {
-  padding: 30px 50px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-left: var(--border);
-  border-right: var(--border);
-  border-bottom: var(--border);
-  padding: 15px 30px;
-  @media (min-width: 800px) {
-    padding: 30px 50px;
-  }
+  padding: 32px var(--gutter);
+  border-top: var(--border);
+  font-size: 0.9rem;
 }
-.footer > a {
-  color: var(--text-color, #222);
-  text-decoration: none;
+.footer p {
+  margin: 0;
+  font-size: inherit;
 }

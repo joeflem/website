@@ -1,5 +1,4 @@
 import { PortableText } from "next-sanity";
-import { GradientWelcome } from "./components/GradientWelcome/GradientWelcome";
 import { client } from "@/lib/sanity/client";
 import { ExperienceType, HomepageType } from "@/lib/sanity/types";
 import Experience from "./components/Experience/Experience";
@@ -11,14 +10,16 @@ import Loader from "./components/Loader/Loader";
 import { EXPERIENCE_QUERY, POSTS_QUERY } from "@/lib/sanity/queries";
 
 async function IntroContent() {
-  const pageData = await client.fetch<HomepageType>(POSTS_QUERY);
+  const [pageData, experience] = await Promise.all([
+    client.fetch<HomepageType>(POSTS_QUERY),
+    client.fetch<ExperienceType>(EXPERIENCE_QUERY),
+  ]);
   return (
-    <Intro>
-      <h1>
-        👋 <GradientWelcome>{pageData.title}</GradientWelcome>
-      </h1>
-      <PortableText value={pageData.description} />
-    </Intro>
+    <Intro
+      title={pageData.title}
+      description={pageData.description}
+      experience={experience?.items ?? []}
+    />
   );
 }
 
@@ -40,7 +41,7 @@ async function ExperienceContent() {
 export default async function Page() {
   return (
     <main>
-      <Suspense fallback={<Loader />}>
+      <Suspense fallback={<div style={{ minHeight: "100vh" }} />}>
         <IntroContent />
       </Suspense>
       <PageSection intro={<ExperienceIntro />}>

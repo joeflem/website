@@ -1,14 +1,103 @@
-.experience {
-  display: grid;
-  grid-template-columns: 1fr;
-  grid-template-rows: 1fr 1fr 1fr;
-  gap: 0px 0px;
-  grid-template-areas:
-    "."
-    "."
-    ".";
+.companies,
+.roles {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-
-.experience > div:last-child {
-  border: none;
+.company {
+  padding: 24px var(--gutter) 12px;
+  border-top: var(--border);
+}
+.companyName {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 8px;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--contrast);
+}
+.companyName img {
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.35);
+}
+.role summary {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  column-gap: 16px;
+  padding: 12px 0;
+  cursor: pointer;
+  list-style: none;
+  border-radius: 4px;
+}
+.role summary::-webkit-details-marker {
+  display: none;
+}
+.role summary:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 4px;
+}
+.title {
+  color: var(--contrast);
+}
+.dates {
+  grid-row: 2;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.chevron {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  opacity: 0.6;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.role summary:hover .chevron {
+  opacity: 1;
+}
+.role[open] .chevron {
+  transform: rotate(180deg);
+}
+.description {
+  max-width: 38rem;
+  padding: 0 0 20px;
+}
+.description p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+.description p + p {
+  margin-top: 1rem;
+}
+@media (min-width: 800px) {
+  .company {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    column-gap: 16px;
+    padding-block: 20px;
+  }
+  .companyName {
+    align-self: start;
+    margin: 0;
+    padding: 9px 0;
+  }
+  .role summary {
+    grid-template-columns: 1fr auto auto;
+  }
+  .dates {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .chevron {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
 }

@@ -16,10 +16,23 @@ interface ChatInputProps {
       | undefined,
     options?: ChatRequestOptions | undefined
   ) => Promise<any>;
+  disabled?: boolean;
 }
 
-export default function ChatInput({ sendMessage }: ChatInputProps) {
+export default function ChatInput({ sendMessage, disabled }: ChatInputProps) {
   const [input, setInput] = useState("");
+
+  const submit = () => {
+    if (disabled || input.trim() === "") return;
+    sendMessage({
+      parts: [{ type: "text", text: input }],
+    });
+    track("AI Chat Message", {
+      content: input,
+    });
+    setInput("");
+  };
+
   return (
     <div className={styles.chatFooter}>
       <input
@@ -28,31 +41,16 @@ export default function ChatInput({ sendMessage }: ChatInputProps) {
         onChange={(event) => {
           setInput(event.target.value);
         }}
-        onKeyDown={async (event) => {
-          if (event.key === "Enter") {
-            sendMessage({
-              parts: [{ type: "text", text: input }],
-            });
-            track("AI Chat Message", {
-              content: input,
-            });
-            setInput("");
-          }
+        onKeyDown={(event) => {
+          if (event.key === "Enter") submit();
         }}
         placeholder="Ask me... anything"
       />
       <button
         className={styles.sendButton}
-        onClick={async () => {
-          if (input.trim() === "") return;
-          await sendMessage({
-            parts: [{ type: "text", text: input }],
-          });
-          track("AI Chat Message", {
-            content: input,
-          });
-          setInput("");
-        }}
+        onClick={submit}
+        disabled={disabled}
+        aria-label="Send message"
       >
         <Send size={20} />
       </button>

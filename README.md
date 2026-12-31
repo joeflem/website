@@ -8,7 +8,7 @@ My personal website: who I am, where I've worked, and an AI agent that answers q
 
 - **Content** lives in [Sanity](https://www.sanity.io), so I can update my bio and experience without a deploy.
 - **The site** is a [Next.js](https://nextjs.org) App Router app. It uses [Cache Components](https://nextjs.org/docs/app/getting-started/cache-components) to stream Sanity content into a static shell.
-- **The agent** uses the [AI SDK](https://ai-sdk.dev) through [Vercel AI Gateway](https://vercel.com/docs/ai-gateway). Its system prompt also comes from Sanity, and it can email me a visitor's message using [Resend](https://resend.com).
+- **The agent** uses the [AI SDK](https://ai-sdk.dev) with an open model hosted by [Groq](https://groq.com). Its system prompt also comes from Sanity, and it can email me a visitor's message using [Resend](https://resend.com).
 - **Styling** is hand-written CSS and Sass modules, with no UI library.
 
 ## Project structure
@@ -33,8 +33,8 @@ You'll need Node.js 20.9 or later and [pnpm](https://pnpm.io).
 2. To use the agent, create `apps/website/.env.local`. The rest of the site works without it.
 
    ```env
-   # Vercel AI Gateway, for agent replies
-   AI_GATEWAY_API_KEY=
+   # Groq, for agent replies (free key from console.groq.com)
+   GROQ_API_KEY=
 
    # Resend, for messages sent through the agent
    RESEND_API_KEY=

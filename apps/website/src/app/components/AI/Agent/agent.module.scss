@@ -3,13 +3,16 @@
   flex-direction: column;
   height: 100%;
   position: relative;
+  min-height: 220px;
   max-height: 900px;
-  overflow-y: scroll;
+  overflow: hidden;
+  border-top: var(--border);
 }
 .messages {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
-  padding: 25px;
+  padding: 24px var(--gutter);
   display: flex;
   flex-direction: column;
 }
@@ -17,4 +20,48 @@
   margin: 0;
   padding: 10px;
   color: var(--contrast);
+}
+.starters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  button {
+    padding: 10px 14px;
+    border: var(--border);
+    border-radius: 8px;
+    background: none;
+    color: var(--contrast);
+    font: inherit;
+    font-size: 0.95rem;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+    &:hover {
+      background: var(--message-background);
+    }
+  }
+}
+.startAgain {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 10px;
+  border: none;
+  background: none;
+  color: var(--text-color);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+  &:hover {
+    color: var(--contrast);
+  }
+}
+.starters button,
+.startAgain {
+  &:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+  }
 }

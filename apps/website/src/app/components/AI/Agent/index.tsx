@@ -3,12 +3,20 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import type { UIMessage } from "ai";
 import { useEffect, useState } from "react";
+import { track } from "@vercel/analytics";
 import styles from "./agent.module.scss";
 import ChatInput from "./ChatInput";
 import Message from "./Message";
 import Thinking from "./Thinking";
 
 const STORAGE_KEY = "ai-agent.messages.v1";
+
+const STARTERS = [
+  "What does Joe do at Thrive?",
+  "How did Joe move into management?",
+  "What tech does Joe know best?",
+  "I'd like to send Joe a message",
+];
 
 const hasVisibleContent = (message: UIMessage) =>
   message.parts.some(
@@ -19,7 +27,14 @@ const hasVisibleContent = (message: UIMessage) =>
 
 export default function Agent() {
   const [hasLoadedMessages, setHasLoadedMessages] = useState(false);
-  const { messages, sendMessage, setMessages, status, error } = useChat({
+  const {
+    messages,
+    sendMessage,
+    setMessages,
+    status,
+    error,
+    clearError,
+  } = useChat({
     transport: new DefaultChatTransport({
       api: "/api/agent",
     }),
@@ -69,9 +84,28 @@ export default function Agent() {
       ? messages.slice(0, -1)
       : messages;
 
+  const send = (text: string) => {
+    sendMessage({ parts: [{ type: "text", text }] });
+    track("AI Chat Message", { content: text });
+  };
+
+  const startAgain = () => {
+    clearError();
+    setMessages([]);
+  };
+
   return (
     <div className={styles.chatContainer}>
       <div className={styles.messages}>
+        {hasLoadedMessages && messages.length === 0 && (
+          <ul className={styles.starters}>
+            {STARTERS.map((question) => (
+              <li key={question}>
+                <button onClick={() => send(question)}>{question}</button>
+              </li>
+            ))}
+          </ul>
+        )}
         {visibleMessages.map((message, index) => (
           <Message key={index} role={message.role}>
             {message.parts.map((part) => {
@@ -89,7 +123,7 @@ export default function Agent() {
                     case "input-available":
                       return <p key={callId}>Sending message...</p>;
                     case "output-available":
-                      return <p key={callId}>Message: {String(part.output)}</p>;
+                      return <p key={callId}>{String(part.output)}</p>;
                     case "output-error":
                       return (
                         <p key={callId}>
@@ -110,9 +144,14 @@ export default function Agent() {
             me on LinkedIn below.
           </p>
         )}
+        {messages.length > 0 && !isBusy && (
+          <button className={styles.startAgain} onClick={startAgain}>
+            Start again
+          </button>
+        )}
       </div>
 
-      <ChatInput sendMessage={sendMessage} disabled={isBusy} />
+      <ChatInput onSend={send} disabled={isBusy} />
     </div>
   );
 }

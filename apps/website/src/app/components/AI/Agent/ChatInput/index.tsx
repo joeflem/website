@@ -1,35 +1,19 @@
 "use client";
 import { Send } from "lucide-react";
-import { track } from "@vercel/analytics";
 import styles from "./ChatInput.module.scss";
-import { ChatRequestOptions, UIDataTypes, UIMessage, UITools } from "ai";
 import { useState } from "react";
 
 interface ChatInputProps {
-  sendMessage: (
-    message?:
-      | (Omit<UIMessage<unknown, UIDataTypes, UITools>, "id" | "role"> & {
-          id?: string;
-          role?: "system" | "user" | "assistant";
-        })
-      | { files: FileList | any[]; metadata?: unknown; messageId?: string }
-      | undefined,
-    options?: ChatRequestOptions | undefined
-  ) => Promise<any>;
+  onSend: (text: string) => void;
   disabled?: boolean;
 }
 
-export default function ChatInput({ sendMessage, disabled }: ChatInputProps) {
+export default function ChatInput({ onSend, disabled }: ChatInputProps) {
   const [input, setInput] = useState("");
 
   const submit = () => {
     if (disabled || input.trim() === "") return;
-    sendMessage({
-      parts: [{ type: "text", text: input }],
-    });
-    track("AI Chat Message", {
-      content: input,
-    });
+    onSend(input);
     setInput("");
   };
 
@@ -45,6 +29,7 @@ export default function ChatInput({ sendMessage, disabled }: ChatInputProps) {
           if (event.key === "Enter") submit();
         }}
         placeholder="Ask me... anything"
+        aria-label="Your message"
       />
       <button
         className={styles.sendButton}

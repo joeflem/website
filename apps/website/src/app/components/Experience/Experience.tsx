@@ -4,6 +4,7 @@ import { PortableText } from "next-sanity";
 import imageUrlBuilder from "@sanity/image-url";
 import { client } from "@/lib/sanity/client";
 import { ExperienceItemType } from "@/lib/sanity/types";
+import Role from "./Role";
 import Timeline from "./Timeline";
 import styles from "./Experience.module.css";
 
@@ -77,23 +78,29 @@ const Experience = ({ experience }: ExperienceProps) => (
                   } as React.CSSProperties
                 }
               >
-                <details className={styles.role} open={!role.to}>
-                  <summary>
-                    <span className={styles.title}>{role.jobTitle}</span>
-                    <span className={styles.dates}>
-                      {formatDate(role.from)} –{" "}
-                      {role.to ? formatDate(role.to) : "Present"}
-                    </span>
-                    <ChevronDown
-                      size={18}
-                      className={styles.chevron}
-                      aria-hidden
-                    />
-                  </summary>
+                <Role
+                  className={styles.role}
+                  panelClassName={styles.panel}
+                  defaultOpen={!role.to}
+                  summary={
+                    <>
+                      <span className={styles.title}>{role.jobTitle}</span>
+                      <span className={styles.dates}>
+                        {formatDate(role.from)} –{" "}
+                        {role.to ? formatDate(role.to) : "Present"}
+                      </span>
+                      <ChevronDown
+                        size={16}
+                        className={styles.chevron}
+                        aria-hidden
+                      />
+                    </>
+                  }
+                >
                   <div className={styles.description}>
                     <PortableText value={role.description} />
                   </div>
-                </details>
+                </Role>
               </li>
             ))}
           </ol>

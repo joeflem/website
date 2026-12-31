@@ -11,12 +11,12 @@
 /* The line is drawn in one segment per role, each running to the next role's
    point, so it stays joined up when a role is opened */
 .step {
-  --point: calc(12px + 0.5lh);
+  --point: calc(8px + 0.5lh);
   position: relative;
   padding-left: 44px;
 }
 .step:last-child {
-  padding-bottom: 28px;
+  padding-bottom: 20px;
 }
 .step::before,
 .step::after {
@@ -69,14 +69,16 @@
 .companyName img {
   background: var(--body-bg);
   border-radius: 50%;
-  box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.35);
+  /* Drawn inside the edge so the reveal mask can't crop it */
+  outline: 1px solid rgba(128, 128, 128, 0.35);
+  outline-offset: -1px;
 }
 .role summary {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: baseline;
   column-gap: 16px;
-  padding: 12px 0;
+  padding: 8px 0;
   cursor: pointer;
   list-style: none;
   border-radius: 4px;
@@ -101,17 +103,24 @@
   grid-row: 1 / span 2;
   align-self: center;
   opacity: 0.6;
-  transition: transform 0.2s ease, opacity 0.2s ease;
+  transition: transform 0.35s cubic-bezier(0.3, 0, 0.15, 1), opacity 0.2s ease;
 }
 .role summary:hover .chevron {
   opacity: 1;
 }
-.role[open] .chevron {
+.role[open]:not([data-state="closing"]) .chevron {
   transform: rotate(180deg);
+}
+.panel {
+  overflow: hidden;
 }
 .description {
   max-width: 38rem;
-  padding: 0 0 20px;
+  padding: 2px 0 16px;
+  transition: opacity 0.25s ease;
+}
+.role[data-state="closing"] .description {
+  opacity: 0;
 }
 .description p {
   margin: 0;
@@ -124,17 +133,18 @@
 @media (min-width: 800px) {
   .company {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-    column-gap: 16px;
+    grid-template-columns: 220px minmax(0, 1fr);
+    /* Lines up with the measure of the text above */
+    max-width: 47rem;
   }
   .companies {
     padding-block: 48px 32px;
   }
   .step {
-    padding-left: 40px;
+    padding-left: 32px;
   }
   .step:last-child {
-    padding-bottom: 36px;
+    padding-bottom: 20px;
   }
   .step::before {
     left: 3.5px;
@@ -147,7 +157,7 @@
   }
   .companyName {
     align-self: start;
-    margin: calc(12px + 0.5lh - 16px) 0 0;
+    margin: calc(8px + 0.5lh - 16px) 0 0;
   }
   .role summary {
     grid-template-columns: 1fr auto auto;
@@ -169,13 +179,19 @@
   }
 }
 .companyName[data-step="shown"],
-.step[data-step="shown"] details {
+.step[data-step="shown"] details,
+.role[data-state="opening"] .description {
   mask-image: linear-gradient(
     135deg,
     #000 var(--reveal),
     transparent calc(var(--reveal) + 45%)
   );
-  animation: sweep 1.4s cubic-bezier(0.35, 0, 0.25, 1) var(--delay) backwards;
+  animation: sweep 1.4s cubic-bezier(0.35, 0, 0.25, 1) var(--delay, 0s) backwards;
+}
+/* Opening a role reveals its text the same way as the headline */
+.role[data-state="opening"] .description {
+  animation-duration: 1.6s;
+  animation-delay: 0.05s;
 }
 .step[data-step="shown"]::before {
   animation: draw 0.9s cubic-bezier(0.4, 0, 0.3, 1) calc(var(--delay) + 0.2s)

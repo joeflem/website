@@ -1,4 +1,4 @@
-/* Animated by the hero reveal; typed so the browser can interpolate it */
+/* Animated by the reveals and the theme switch; typed so the browser can interpolate it */
 @property --reveal {
   syntax: "<percentage>";
   inherits: false;
@@ -12,7 +12,6 @@ body {
   margin: 0;
   background: var(--body-bg);
   color: var(--text-color);
-  transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out;
 }
 
 * {

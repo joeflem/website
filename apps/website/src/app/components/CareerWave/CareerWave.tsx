@@ -18,12 +18,28 @@ const withAlpha = (hex: string, alpha: number) =>
     .toString(16)
     .padStart(2, "0")}`;
 
+// Height of the line every strand swings around
+const centreY = (x: number, height: number) => height * (0.6 - 0.12 * x);
+
+const spreadY = (x: number, height: number) =>
+  height * (0.05 + 0.33 * smooth(x));
+
 // One tight strand on the left that opens into many: one person's code to a team
 const strandY = (x: number, strand: number, time: number, height: number) => {
-  const spread = height * (0.05 + 0.33 * smooth(x));
   const drift = Math.sin(x * 3.4 + 0.5 + time * 0.22) * height * 0.07;
   const twist = Math.sin(x * 4.2 - 2.4 - time * 0.3 + strand * 2.9);
-  return height * (0.6 - 0.12 * x) + drift + spread * twist;
+  return centreY(x, height) + drift + spreadY(x, height) * twist;
+};
+
+// How far the middle strand has swung at x (-1 to 1), and which way it points
+const flowAt = (x: number, time: number, width: number, height: number) => {
+  const y = (at: number) => strandY(at, 0.5, time, height);
+  const reach = height * 0.07 + spreadY(x, height);
+  const slope = (y(x + 0.01) - y(x - 0.01)) / (0.02 * width);
+  return {
+    swing: (y(x) - centreY(x, height)) / reach,
+    angle: 90 + (Math.atan(slope) * 180) / Math.PI,
+  };
 };
 
 export default function CareerWave() {
@@ -33,7 +49,14 @@ export default function CareerWave() {
   useEffect(() => {
     const canvas = canvasRef.current;
     const context = canvas?.getContext("2d");
-    if (!canvas || !context) return;
+    const hero = canvas?.parentElement;
+    if (!canvas || !context || !hero) return;
+
+    // Text in the hero that takes its gradient from the wave above it
+    const followers = Array.from(
+      hero.querySelectorAll<HTMLElement>("[data-follows-wave]"),
+      (element) => ({ element, x: 0 })
+    );
 
     // Read from the page, as context only catches up after hydration
     const activeTheme =
@@ -57,6 +80,11 @@ export default function CareerWave() {
         context.strokeStyle = gradients[i];
         context.stroke();
       }
+      followers.forEach(({ element, x }) => {
+        const { swing, angle } = flowAt(x, time, width, height);
+        element.style.setProperty("--swing", swing.toFixed(4));
+        element.style.setProperty("--angle", `${angle.toFixed(2)}deg`);
+      });
     };
 
     const loop = (now: number) => {
@@ -82,6 +110,12 @@ export default function CareerWave() {
       canvas.height = height * ratio;
       context.scale(ratio, ratio);
       context.lineWidth = 1;
+
+      const { left } = canvas.getBoundingClientRect();
+      followers.forEach((follower) => {
+        const box = follower.element.getBoundingClientRect();
+        follower.x = (box.left + box.width / 2 - left) / width;
+      });
 
       const colours = COLOURS[activeTheme];
       gradients = Array.from({ length: STRANDS }, (_, i) => {
@@ -111,7 +145,7 @@ export default function CareerWave() {
       update();
     });
     resizeObserver.observe(canvas);
-    visibilityObserver.observe(canvas);
+    visibilityObserver.observe(hero);
     reducedMotion.addEventListener("change", update);
 
     return () => {

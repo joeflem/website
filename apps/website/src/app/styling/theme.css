@@ -10,6 +10,7 @@
   --wave-2: #3a6df0;
   --wave-3: #8a35f0;
   --wave-4: #d8359f;
+  --wave-5: #e0602f;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -22,4 +23,29 @@
   --wave-2: #6aa8ff;
   --wave-3: #a878ff;
   --wave-4: #ff8fd0;
+  --wave-5: #ffab8f;
+}
+
+/* Switching theme: the new colours sweep in from the switch in the top right
+   corner behind the same soft diagonal edge as the hero */
+::view-transition-old(root),
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: none;
+}
+::view-transition-new(root) {
+  mask-image: linear-gradient(
+    225deg,
+    #000 var(--reveal),
+    transparent calc(var(--reveal) + 60%)
+  );
+  animation: theme-sweep 1.1s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@keyframes theme-sweep {
+  from {
+    --reveal: -60%;
+  }
+  to {
+    --reveal: 100%;
+  }
 }

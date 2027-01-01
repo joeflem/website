@@ -35,7 +35,9 @@ export const Intro = ({ title, description, experience }: IntroProps) => {
         <ol className={styles.milestones}>
           {getMilestones(experience).map((role) => (
             <li key={role._key}>
-              <span className={styles.year}>{role.from.slice(0, 4)}</span>
+              <span className={styles.year} data-follows-wave>
+                {role.from.slice(0, 4)}
+              </span>
               <span className={styles.role}>{role.jobTitle}</span>
               <span>{role.company}</span>
             </li>

@@ -78,22 +78,33 @@
   font-weight: 350;
   line-height: 1.1;
   letter-spacing: -0.045em;
-  background: linear-gradient(90deg, var(--from), var(--to));
+  /* CareerWave updates --swing and --angle as the strand above moves */
+  background: linear-gradient(
+    var(--angle, 90deg),
+    var(--from),
+    var(--via),
+    var(--to)
+  );
+  background-size: 220% 100%;
+  background-position: calc(50% + var(--swing, 0) * 50%) 0;
   background-clip: text;
   color: transparent;
 }
 /* Each year picks up the colour of the wave above it */
 .milestones li:nth-child(1) {
   --from: var(--wave-1);
-  --to: var(--wave-2);
+  --via: var(--wave-2);
+  --to: var(--wave-3);
 }
 .milestones li:nth-child(2) {
   --from: var(--wave-2);
-  --to: var(--wave-3);
+  --via: var(--wave-3);
+  --to: var(--wave-4);
 }
 .milestones li:nth-child(3) {
   --from: var(--wave-3);
-  --to: var(--wave-4);
+  --via: var(--wave-4);
+  --to: var(--wave-5);
 }
 .role {
   color: var(--contrast);

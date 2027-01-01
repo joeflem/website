@@ -1,8 +1,14 @@
 "use client";
 
-import { createContext, useCallback, useEffect, useState } from "react";
+import { createContext, useCallback, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 type Theme = "light" | "dark";
+
+// Missing from this TypeScript version's DOM types, and from older browsers
+type ViewTransitionDocument = {
+  startViewTransition?: (update: () => void) => { ready: Promise<void> };
+};
 
 interface BaseContextValueType {
   theme: Theme;
@@ -21,15 +27,33 @@ interface BaseContextProviderProps {
 const BaseContextProvider = ({ children }: BaseContextProviderProps) => {
   const [theme, setTheme] = useState<Theme>("light");
 
+  // The theme last asked for, which a transition may not have applied yet
+  const target = useRef<Theme>("light");
+
   const applyTheme = useCallback((next: Theme) => {
+    target.current = next;
     document.documentElement.dataset.theme = next;
     setTheme(next);
   }, []);
 
   const toggleTheme = () => {
-    const next = theme === "light" ? "dark" : "light";
-    applyTheme(next);
+    const next = target.current === "light" ? "dark" : "light";
+    target.current = next;
     localStorage.setItem("theme", next);
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const page = document as ViewTransitionDocument;
+    if (!page.startViewTransition || reducedMotion.matches) {
+      applyTheme(next);
+      return;
+    }
+    // The browser sweeps between the two themes using the styles in theme.css.
+    // flushSync has the wave redrawn in its new colours before that starts.
+    const transition = page.startViewTransition(() =>
+      flushSync(() => applyTheme(target.current))
+    );
+    // Rejects when a quick second tap cuts the first one short, which is fine
+    transition.ready.catch(() => {});
   };
 
   useEffect(() => {
